@@ -6,7 +6,9 @@ const {
   Routes,
   SlashCommandBuilder,
   EmbedBuilder,
-  PermissionsBitField
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
 } = require("discord.js");
 
 const required = ["DISCORD_TOKEN", "CLIENT_ID", "OWNER_ID"];
@@ -44,6 +46,41 @@ client.once("ready", () => {
 });
 
 client.on("interactionCreate", async interaction => {
+  if (interaction.isButton()) {
+    if (interaction.user.id !== ownerId) {
+      return interaction.reply({
+        content: "⛔ Estos botones están reservados al propietario del bot.",
+        ephemeral: true
+      });
+    }
+
+    if (interaction.customId === "chaos_details") {
+      return interaction.reply({
+        content: [
+          "📋 **Detalles de la simulación**",
+          "• Mensajes sorpresa: simulados.",
+          "• Cambios de roles/canales: solo ficticios.",
+          "• Expulsiones y eliminaciones reales: desactivadas.",
+          "No se modificó ningún elemento del servidor."
+        ].join("\n"),
+        ephemeral: true
+      });
+    }
+
+    if (interaction.customId === "chaos_emergency") {
+      return interaction.update({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0x2ECC71)
+            .setTitle("🛑 MODO EMERGENCIA ACTIVADO")
+            .setDescription("La simulación se detuvo. No hay cambios reales ni tareas pendientes.")
+        ],
+        components: []
+      });
+    }
+    return;
+  }
+
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.user.id !== ownerId) {
@@ -68,7 +105,20 @@ client.on("interactionCreate", async interaction => {
       ].join("\n"))
       .setFooter({ text: "Modo seguro · No se realizaron cambios reales" });
 
-    return interaction.reply({ embeds: [embed], ephemeral: false });
+    const buttons = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId("chaos_details")
+        .setLabel("Ver detalles")
+        .setEmoji("📋")
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId("chaos_emergency")
+        .setLabel("Modo emergencia")
+        .setEmoji("🛑")
+        .setStyle(ButtonStyle.Danger)
+    );
+
+    return interaction.reply({ embeds: [embed], components: [buttons] });
   }
 
   if (interaction.commandName === "emergencia") {
