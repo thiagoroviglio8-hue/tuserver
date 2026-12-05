@@ -1,0 +1,16 @@
+{
+  "name": "chaos-destroyer-safe",
+  "version": "1.0.0",
+  "description": "Bot de Discord con eventos de caos simulados y controles de propietario.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.7"
+  }
+}
